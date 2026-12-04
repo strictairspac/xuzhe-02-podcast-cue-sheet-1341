@@ -1,4 +1,4 @@
-import type { Finding, Item, Parameters, Result } from '../core/types'
+import type { Chapter, Finding, Item, Parameters, Result } from '../core/types'
 
 type Cut = { item: Item; at: number; anchor: boolean }
 type Plan = { cuts: Cut[]; anchors: number; shift: number }
@@ -59,7 +59,7 @@ export function evaluate(items: Item[], p: Parameters): Result {
     if (!cut) return { id: item.id, title: item.name, detail: '保留这一切点会缩短相邻章节，或与更优方案冲突。', value: time(Number(item.values.at)), tone: 'warn' }
     return { id: item.id, title: item.name, detail: `从 ${time(Number(item.values.at))} 出发，${cut.anchor ? '贴合静音锚' : '沿用编辑建议'}。`, value: time(cut.at), tone: 'good' }
   })
-  const chapters = [{ label: '开场', at: 0 }, ...plan.cuts.map(cut => ({ label: cut.item.name, at: cut.at }))]
+  const chapters: Chapter[] = [{ id: 'opening', label: '开场', at: 0 }, ...plan.cuts.map(cut => ({ id: cut.item.id, label: cut.item.name, at: cut.at }))]
   return {
     headline: `可用切点 ${plan.cuts.length} 处`,
     summary: `已编排 ${chapters.length} 段章节，保留片首与片尾，最短段不低于 ${minimum} 秒。`,
@@ -69,6 +69,7 @@ export function evaluate(items: Item[], p: Parameters): Result {
       { label: '位移总量', value: `${plan.shift} s`, detail: '已选切点距编辑建议的偏移之和' },
     ],
     findings,
+    chapters,
     plot: {
       title: '发布章节跨度', unit: 's', variant: 'bars',
       marks: chapters.map((chapter, index) => ({ label: chapter.label, value: (chapters[index + 1]?.at ?? duration) - chapter.at, limit: minimum })),

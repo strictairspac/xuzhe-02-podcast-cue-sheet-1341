@@ -3,6 +3,7 @@ import Overview from './pages/Overview'
 import Records from './pages/Records'
 import Workbench from './pages/Workbench'
 import Handoff from './pages/Handoff'
+import ChapterLinkPage from './pages/ChapterLinkPage'
 import { routes } from './core/workspace'
 
 export default function WorkspaceRoutes() {
@@ -11,6 +12,7 @@ export default function WorkspaceRoutes() {
     <Route path={routes[1]} element={<Records />} />
     <Route path={routes[2]} element={<Workbench />} />
     <Route path={routes[3]} element={<Handoff />} />
+    <Route path="/handoff/link/:linkId" element={<ChapterLinkPage />} />
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>
 }

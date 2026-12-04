@@ -3,12 +3,23 @@ import type { State } from './types'
 
 const key = meta.slug + ':workspace:v1'
 
+function normalize(data: Partial<State>): State | undefined {
+  if (!data || !Array.isArray(data.items) || !Array.isArray(data.runs) || !Array.isArray(data.handoffs)) return
+  if (!['operator', 'reviewer', 'reader'].includes(data.role as string)) return
+  const links = Array.isArray(data.links) ? data.links : []
+  const handoffs = data.handoffs.map(handoff => ({
+    ...handoff,
+    chapters: Array.isArray(handoff.chapters) ? handoff.chapters : [],
+    issued: handoff.issued ?? {},
+    destinations: handoff.destinations ?? {},
+    withdrawn: Boolean(handoff.withdrawn),
+  }))
+  return { items: data.items, runs: data.runs, handoffs, links, role: data.role as State['role'] }
+}
+
 export function readState(): State | undefined {
   try {
-    const data = JSON.parse(localStorage.getItem(key) ?? 'null')
-    if (!data || !Array.isArray(data.items) || !Array.isArray(data.runs) || !Array.isArray(data.handoffs)) return
-    if (!['operator', 'reviewer', 'reader'].includes(data.role)) return
-    return data
+    return normalize(JSON.parse(localStorage.getItem(key) ?? 'null'))
   } catch {
     return undefined
   }
